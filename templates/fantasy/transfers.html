@@ -43,6 +43,12 @@
         <div id="transfer-error" class="alert alert--error" style="display:none;margin-bottom:12px;"></div>
         <div id="transfer-success" class="alert alert--success" style="display:none;margin-bottom:12px;"></div>
 
+                <div id="transfer-confirm" class="alert" style="display:none;margin-bottom:12px;align-items:center;gap:12px;">
+            <span id="transfer-confirm-text"></span>
+            <button class="btn btn--primary btn--sm" onclick="saveTransfer()">Sačuvaj</button>
+            <button class="btn btn--outline btn--sm" onclick="cancelTransfer()">Odustani</button>
+        </div>
+
         <div class="transfer-layout">
 
             <!-- Pitch: your current squad (starting only) -->

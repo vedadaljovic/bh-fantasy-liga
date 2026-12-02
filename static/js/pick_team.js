@@ -6,27 +6,18 @@ const BUDGET       = 100.0;
 const MAX_PER_CLUB = 3;
 const FREE_TRANSFERS = 2;
 
-const FORMATIONS = {
-    '4-4-2': { DEF: 4, MID: 4, FWD: 2 },
-    '4-3-3': { DEF: 4, MID: 3, FWD: 3 },
-    '3-5-2': { DEF: 3, MID: 5, FWD: 2 },
-    '5-3-2': { DEF: 5, MID: 3, FWD: 2 },
-    '3-4-3': { DEF: 3, MID: 4, FWD: 3 },
-};
-
 const POS_LIMITS   = { GK: 2, DEF: 5, MID: 5, FWD: 3 };
 const POS_LABELS   = { GK: 'Golman', DEF: 'Branič', MID: 'Veznjak', FWD: 'Napadač' };
 
 let remainingBudget  = BUDGET;
-let currentFormation = '4-4-2';
-let activeSlotKey    = null;   // which pitch/bench slot is being filled
+let activeSlotKey    = null;
 let captainId        = null;
 let viceCaptainId    = null;
 let filterPos        = 'ALL';
 let searchQuery      = '';
 
 
-const bench = { bench_gk: null, bench_def: null, bench_mid: null, bench_fwd: null };
+const bench = {};
 let starting = {};
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -34,14 +25,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const modal = document.getElementById('welcome-modal');
     document.getElementById('welcome-close').addEventListener('click', () => {
         modal.style.display = 'none';
-    });
-
-    document.querySelectorAll('.pick-formation-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-            document.querySelectorAll('.pick-formation-btn').forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
-            changeFormation(btn.dataset.formation);
-        });
     });
 
     document.querySelectorAll('.pick-filter-btn').forEach(btn => {
@@ -59,47 +42,17 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
 
-    buildStartingSlots(currentFormation);
+    buildStartingSlots();
     renderPitch();
-    renderBenchSlots();
     renderSidebar();
 });
 
-//Formation
-function changeFormation(formation) {
-    if (!FORMATIONS[formation]) return;
 
-    const current = Object.values(starting).filter(Boolean);
-
-    buildStartingSlots(formation);
-    currentFormation = formation;
-
-    const byPos = { GK: [], DEF: [], MID: [], FWD: [] };
-    current.forEach(p => byPos[p.position].push(p));
-
-    Object.keys(starting).forEach(key => starting[key] = null);
-
-    Object.keys(starting).forEach(key => {
-        const pos = slotPos(key);
-        if (byPos[pos].length) {
-            starting[key] = byPos[pos].shift();
-        }
-    });
-
-
-    renderPitch();
-    updateBudget();
-    updateProgress();
-    renderSidebar();
-}
-
-function buildStartingSlots(formation) {
-    const f = FORMATIONS[formation];
+function buildStartingSlots() {
     starting = {};
-    starting['gk1'] = null;
-    for (let i = 1; i <= f.DEF; i++) starting[`def${i}`] = null;
-    for (let i = 1; i <= f.MID; i++) starting[`mid${i}`] = null;
-    for (let i = 1; i <= f.FWD; i++) starting[`fwd${i}`] = null;
+    for (const [pos, count] of Object.entries(POS_LIMITS)) {
+        for (let i = 1; i <= count; i++) starting[`${pos.toLowerCase()}${i}`] = null;
+    }
 }
 
 function slotPos(key) {
@@ -117,23 +70,12 @@ function slotPos(key) {
 
 function renderPitch() {
     const pitch = document.getElementById('pick-pitch');
-    const f     = FORMATIONS[currentFormation];
-
-    const gkRow  = rowHtml(['gk1']);
-    const defRow = rowHtml(range('def', f.DEF));
-    const midRow = rowHtml(range('mid', f.MID));
-    const fwdRow = rowHtml(range('fwd', f.FWD));
-
-    pitch.innerHTML = gkRow + defRow + midRow + fwdRow;
+    pitch.innerHTML = Object.entries(POS_LIMITS)
+        .map(([pos, count]) => rowHtml(range(pos.toLowerCase(), count)))
+        .join('');
     attachSlotHandlers(starting);
 }
 
-function renderBenchSlots() {
-    const container = document.getElementById('bench-slots');
-    const keys = ['bench_gk', 'bench_def', 'bench_mid', 'bench_fwd'];
-    container.innerHTML = keys.map(key => slotHtml(key, bench[key])).join('');
-    attachSlotHandlers(bench);
-}
 
 function rowHtml(keys) {
     return `<div class="pitch-row">${keys.map(k => slotHtml(k, starting[k])).join('')}</div>`;
@@ -218,7 +160,6 @@ function addToSlot(player) {
     document.querySelectorAll('.pitch-slot').forEach(s => s.classList.remove('active'));
 
     renderPitch();
-    renderBenchSlots();
     updateBudget();
     updateProgress();
     renderSidebar();
@@ -236,7 +177,6 @@ function removeFromSlot(key, slotObj) {
     slotObj[key] = null;
 
     renderPitch();
-    renderBenchSlots();
     updateBudget();
     updateProgress();
     renderSidebar();
@@ -415,9 +355,20 @@ async function saveTeam() {
         return;
     }
 
-    const startingIds = Object.values(starting).filter(Boolean).map(p => p.player_id);
-    const benchIds    = Object.values(bench).filter(Boolean).map(p => p.player_id);
-    const playerIds   = [...startingIds, ...benchIds];
+    const START = { GK: 1, DEF: 4, MID: 4, FWD: 2 };
+    const byPos = { GK: [], DEF: [], MID: [], FWD: [] };
+    Object.values(starting).filter(Boolean).forEach(p => byPos[p.position].push(p));
+    const isCap = p => p.player_id === captainId || p.player_id === viceCaptainId;
+    if (byPos.GK.every(isCap)) {
+        showError('Kapiten i potkapiten ne mogu oba biti golmani.');
+        return;
+    }
+    const startingIds = [], benchIds = [];
+    for (const pos of Object.keys(START)) {
+        byPos[pos].sort((a, b) => isCap(b) - isCap(a));
+        byPos[pos].forEach((p, i) => (i < START[pos] ? startingIds : benchIds).push(p.player_id));
+    }
+    const playerIds = [...startingIds, ...benchIds];
 
     if (playerIds.length !== 15) {
         showError('Morate odabrati svih 15 igrača.');

@@ -2,6 +2,7 @@ let selectedOutId    = null;
 let selectedOutPos   = null;
 let selectedOutPrice = 0;
 let replSearch       = '';
+let pendingInId      = null;
 
 document.getElementById('close-replacements').addEventListener('click', () => {
     document.getElementById('replacements-panel').classList.remove('active');
@@ -15,6 +16,7 @@ document.getElementById('replacement-search').addEventListener('input', e => {
 });
 
 function selectOut(playerId, position, price) {
+    cancelTransfer();
     selectedOutId    = playerId;
     selectedOutPos   = position;
     selectedOutPrice = price;
@@ -78,8 +80,25 @@ function renderReplacements() {
     }).join('');
 }
 
-async function confirmTransfer(playerInId) {
+function confirmTransfer(playerInId) {
     if (!selectedOutId) return;
+    const out = MY_PLAYERS.find(p => p.player_id === selectedOutId);
+    const inn = ALL_PLAYERS.find(p => p.player_id === playerInId);
+    pendingInId = playerInId;
+    document.getElementById('transfer-confirm-text').textContent =
+        `${out.first_name} ${out.last_name} → ${inn.first_name} ${inn.last_name}`;
+    document.getElementById('transfer-confirm').style.display = 'flex';
+}
+
+function cancelTransfer() {
+    pendingInId = null;
+    document.getElementById('transfer-confirm').style.display = 'none';
+}
+
+async function saveTransfer() {
+    if (!selectedOutId || !pendingInId) return;
+    const playerInId = pendingInId;
+    document.getElementById('transfer-confirm').style.display = 'none';
 
     const errEl  = document.getElementById('transfer-error');
     const succEl = document.getElementById('transfer-success');

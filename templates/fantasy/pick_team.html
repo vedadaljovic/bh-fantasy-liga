@@ -21,7 +21,7 @@
                 <li><i class="fas fa-crown"></i> <strong>Kapiten</strong> dobiva dvostruke bodove</li>
                 <li><i class="fas fa-star"></i> <strong>Potkapiten</strong> preuzima ako kapiten ne igra</li>
                 <li><i class="fas fa-right-left"></i> <strong>2 slobodna transfera</strong> po kolu · svaki dodatni = −2 boda</li>
-                <li><i class="fas fa-futbol"></i> Prvih 11 = startna postava · posljednja 4 = klupa</li>
+                <li><i class="fas fa-futbol"></i>Startnu postavu i klupu mijenjate na stranici Moj tim</li>
             </ul>
         </div>
         <div class="modal__footer">
@@ -70,29 +70,10 @@
 
         <div class="pick-layout">
 
-            <!-- LEFT: Pitch + bench + captain -->
             <div class="pick-pitch-wrap">
 
-                <div class="pick-formation-bar">
-                    <span class="pick-formation-bar__label">Formacija:</span>
-                    <div class="pick-formation-options">
-                        <button class="pick-formation-btn active" data-formation="4-4-2">4-4-2</button>
-                        <button class="pick-formation-btn" data-formation="4-3-3">4-3-3</button>
-                        <button class="pick-formation-btn" data-formation="3-5-2">3-5-2</button>
-                        <button class="pick-formation-btn" data-formation="5-3-2">5-3-2</button>
-                        <button class="pick-formation-btn" data-formation="3-4-3">3-4-3</button>
-                    </div>
-                </div>
 
                 <div class="pick-pitch" id="pick-pitch">
-                    <!-- JS renders rows based on formation -->
-                </div>
-
-                <div class="pick-bench">
-                    <h3 class="pick-bench__title"><i class="fas fa-chair"></i> Klupa</h3>
-                    <div class="pick-bench__slots" id="bench-slots">
-                        <!-- 4 bench slots rendered by JS -->
-                    </div>
                 </div>
 
                 <div class="pick-captain-wrap" id="captain-wrap" style="display:none;">
@@ -105,7 +86,7 @@
 
             </div>
 
-            <!-- RIGHT: Sidebar -->
+            <!--Sidebar -->
             <div class="pick-sidebar">
                 <div class="pick-sidebar__header">
                     <h3 class="pick-sidebar__title">Dostupni igrači</h3>

@@ -87,7 +87,7 @@ function renderBench() {
                 <p class="bench-player__name">${p.first_name} ${p.last_name}</p>
                 <p class="bench-player__position">${p.team_short} · ${p.position}</p>
             </div>
-            <p class="bench-player__points">${p.total_points} bod</p>
+            <p class="bench-player__points">${p.points_earned} bod</p>
         </div>`;
     }).join('');
 
@@ -116,6 +116,7 @@ function playerSlotHtml(p) {
             <p class="player-slot__name">${p.last_name}</p>
             <p class="player-slot__position">${POS_LABEL[p.position]}</p>
             <p class="player-slot__club">${p.team_short}</p>
+            <p class="player-slot__points">${p.points_earned} bod</p>
         </div>
     </div>`;
 }

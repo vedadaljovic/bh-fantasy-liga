@@ -136,8 +136,7 @@ def save_to_db(rounds):
 
         gw = Gameweek.query.filter_by(number=number).first()
         if gw:
-            gw.deadline    = deadline
-            gw.is_finished = is_finished
+            gw.deadline = deadline
             if is_active:
                 Gameweek.query.update({'is_active': False})
                 gw.is_active = True

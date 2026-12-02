@@ -321,6 +321,7 @@ def match_detail(fixture_id):
         'away_score':   fixture.away_score,
         'is_finished':  fixture.is_finished,
         'is_live':      is_live,
+        'minute':       fixture.live_minute,
         'match_date':   fixture.match_date.strftime('%d. %b %Y, %H:%M') if fixture.match_date else None,
         'events': [
             {

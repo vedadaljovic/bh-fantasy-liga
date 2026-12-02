@@ -16,7 +16,7 @@ from app import app
 from models.database import db
 
 LEAGUE_URL = 'https://www.flashscore.com/football/bosnia-and-herzegovina/wwin-liga-bih/'
-POLL_INTERVAL = 60 
+POLL_INTERVAL = 30 
 HEADERS = {
     'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) '
                   'AppleWebKit/537.36 (KHTML, like Gecko) '
@@ -73,21 +73,11 @@ def resolve_team(name):
 
 
 def get_active_fixtures():
-    from models.database import Fixture, Gameweek
-    gw = Gameweek.query.filter_by(is_active=True).first()
-    if not gw:
-        gw = Gameweek.query.filter_by(is_finished=False).order_by(Gameweek.number.asc()).first()
-    if not gw:
-        return []
-
-    now = datetime.now()
-    today_start = now.replace(hour=0, minute=0, second=0)
-    today_end   = now.replace(hour=23, minute=59, second=59)
-
+    from models.database import Fixture
+    today_start = datetime.now().replace(hour=0, minute=0, second=0, microsecond=0)
     return Fixture.query.filter(
-        Fixture.gameweek_id == gw.id,
         Fixture.match_date >= today_start,
-        Fixture.match_date <= today_end,
+        Fixture.match_date < today_start + timedelta(days=1),
     ).all()
 
 
@@ -137,7 +127,7 @@ def scrape_match(page, url, fixture_id):
     }
 
     score_match = re.search(
-        r'(\w[\w\s]+)\n(\d+)\n-\n(\d+)\n(2ND HALF|1ST HALF|FINISHED|FT|HT)',
+                r'(\w[\w\s]+)\n(\d+)\n-\n(\d+)\n(2ND HALF|1ST HALF|HALF TIME|FINISHED|FT|HT)',
         text
     )
     if score_match:
@@ -151,6 +141,8 @@ def scrape_match(page, url, fixture_id):
     minute_match = re.search(r"(1ST HALF|2ND HALF)\s*(\d+):\d+", text)
     if minute_match:
         result['minute'] = minute_match.group(2) + "'"
+    if result['status'] in ('HALF TIME', 'HT'):
+        result['minute'] = 'HT'
 
 
     lines = text.split('\n')
@@ -201,14 +193,6 @@ def scrape_match(page, url, fixture_id):
 
     if 'STARTING LINEUPS' in text_with_lineups:
         result['lineups'] = parse_lineups(text_with_lineups)
-
-    try:
-        page.get_by_text('STATS').first.click()
-        page.wait_for_timeout(2000)
-        stats_text = page.evaluate('() => document.body.innerText')
-        result['stats'] = parse_stats(stats_text)
-    except:
-        pass
 
     return result
 
@@ -291,6 +275,7 @@ def save_match_data(data):
         fixture.home_score  = data['home_score']
         fixture.away_score  = data['away_score']
         fixture.is_finished = data['is_finished']
+        fixture.live_minute = data['minute']
         db.session.commit()
 
     MatchEvent.query.filter_by(fixture_id=fixture.id).delete()
@@ -336,6 +321,7 @@ def run():
             page    = browser.new_page()
             page.set_extra_http_headers({'User-Agent': HEADERS['User-Agent']})
 
+            urls = {}
             while True:
                 fixtures = get_active_fixtures()
 
@@ -352,12 +338,13 @@ def run():
                       f'— {len(fixtures)} fixtures')
 
                 for fixture in fixtures:
-                    if fixture.is_finished:
+                    if fixture.is_finished or fixture.match_date > datetime.now():
                         continue
 
-                    url = find_flashscore_match_url(
+                    url = urls.get(fixture.id) or find_flashscore_match_url(
                         page, fixture.home_team_id, fixture.away_team_id
                     )
+                    urls[fixture.id] = url
 
                     if not url:
                         print(f'[SKIP] Could not find URL for fixture {fixture.id}')

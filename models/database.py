@@ -110,6 +110,7 @@ class FantasyTeamPlayer(db.Model):
     is_captain       = db.Column(db.Boolean, default=False)
     is_vice_captain  = db.Column(db.Boolean, default=False)
     bench_order      = db.Column(db.Integer)
+    points_earned    = db.Column(db.Integer, default=0)
  
     fantasy_team = db.relationship('FantasyTeam', backref='squad')
     player       = db.relationship('Player')
@@ -207,6 +208,7 @@ class Fixture(db.Model):
     away_score   = db.Column(db.Integer, default=None)
     is_finished  = db.Column(db.Boolean, default=False)
     match_date   = db.Column(db.DateTime)
+    live_minute  = db.Column(db.String(10))
 
     gameweek  = db.relationship('Gameweek', backref='fixtures')
     home_team = db.relationship('Team', foreign_keys=[home_team_id])

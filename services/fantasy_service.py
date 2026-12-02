@@ -52,6 +52,7 @@ class FantasyService:
                 'position':        player.position,
                 'price':           float(player.price),
                 'total_points':    player.total_points,
+                'points_earned':   ftp.points_earned or 0,
                 'photo_url':       player.photo_url,
                 'is_available':    player.is_available,
                 'team_name':       team.name,

@@ -16,7 +16,7 @@ async function loadMatchData(fixtureId) {
 
         if (data.is_live) {
             clearInterval(liveRefreshInterval);
-            liveRefreshInterval = setInterval(() => loadMatchData(fixtureId), 60000);
+            liveRefreshInterval = setInterval(() => loadMatchData(fixtureId), 30000);
         }
     } catch(e) {
         console.error('Could not load match data:', e);
@@ -33,7 +33,7 @@ function renderModal(data) {
 
     const statusEl = document.getElementById('modal-status');
     if (data.is_live) {
-        statusEl.textContent = 'UŽIVO';
+                statusEl.textContent = data.minute === 'HT' ? 'POLUVRIJEME' : data.minute ? `UŽIVO ${data.minute}` : 'UŽIVO';
         statusEl.className = 'match-modal__status match-modal__status--live';
     } else if (data.is_finished) {
         statusEl.textContent = 'Završeno';

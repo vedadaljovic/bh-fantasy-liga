@@ -214,6 +214,18 @@ def finish_gameweek(gw_id):
 
     try:
         gw = Gameweek.query.get_or_404(gw_id)
+        if gw.is_finished:
+            return jsonify({'success': False, 'message': f'Kolo {gw.number} je već završeno'}), 400
+
+        import subprocess, sys
+        result = subprocess.run(
+            [sys.executable, 'scraper/stats_scraper.py', str(gw.id)],
+            capture_output=True, text=True, timeout=900
+        )
+        if result.returncode != 0:
+            return jsonify({'success': False, 'message': result.stdout[-500:] or 'Greška u scraperu statistike'})
+
+        db.session.commit()
 
         stat_rows = PlayerGameweekStats.query.filter_by(gameweek_id=gw.id).all()
         gameweek_stats = {
@@ -251,6 +263,9 @@ def finish_gameweek(gw_id):
 
             chip = ft.chip_used
             gw_points = calculate_fantasy_team_points(fantasy_players, gameweek_stats, chip=chip)
+            for (ftp, _), fp in zip(squad_rows, fantasy_players):
+                ftp.points_earned = (ftp.points_earned or 0) + fp.get('earned', 0)
+            
 
             # Mark chip as permanently used and clear active chip
             if chip == 'triple_captain':
@@ -454,9 +469,31 @@ def run_scrape_live():
     try:
         import subprocess, sys
         subprocess.Popen(
-            [sys.executable, 'scraper/live_scraper.py'],
-            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
+            ['caffeinate', '-i', sys.executable, '-u', 'scraper/live_scraper.py'],
+            stdout=open('live_scraper.log', 'a'), stderr=subprocess.STDOUT
         )
         return jsonify({'success': True, 'message': 'Live scraper pokrenut u pozadini'})
+    except Exception as e:
+        return jsonify({'success': False, 'message': str(e)}), 500
+
+    
+
+@admin_bp.route('/run/scrape-stats/<int:gw_id>', methods=['POST'])
+@login_required
+@admin_required
+def run_scrape_stats(gw_id):
+    try:
+        import subprocess, sys
+        result = subprocess.run(
+            [sys.executable, 'scraper/stats_scraper.py', str(gw_id)],
+            capture_output=True, text=True, timeout=900
+        )
+        if result.returncode != 0:
+            return jsonify({'success': False, 'message': result.stdout[-500:] or result.stderr or 'Greška u scraperu statistike'})
+
+        missing = [line.split('for ')[1] for line in result.stdout.splitlines() if line.startswith('[WARN]')]
+        if missing:
+            return jsonify({'success': True, 'message': 'Statistika spremljena. Nisu pronađeni u bazi: ' + ', '.join(missing)})
+        return jsonify({'success': True, 'message': 'Statistika igrača spremljena'})
     except Exception as e:
         return jsonify({'success': False, 'message': str(e)}), 500

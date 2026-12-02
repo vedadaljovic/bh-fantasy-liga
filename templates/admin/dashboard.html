@@ -96,7 +96,7 @@
         <!-- Matchday controls -->
         <div class="admin-section">
             <h2 class="admin-section__title">Matchday kontrola</h2>
-            <div class="bhfl-chips-grid" style="grid-template-columns: repeat(4, 1fr);">
+            <div class="bhfl-chips-grid" style="grid-template-columns: repeat(5, 1fr);">
 
                 <div class="bhfl-chip-card">
                     <span class="bhfl-chip-emoji">📅</span>
@@ -113,6 +113,16 @@
                     <button class="btn btn--outline btn--sm" id="btn-scrape-live"
                             onclick="runScrapeLive()">
                         <i class="fas fa-satellite-dish"></i> Pokreni
+                    </button>
+                </div>
+
+                <div class="bhfl-chip-card">
+                    <span class="bhfl-chip-emoji">📊</span>
+                    <p class="bhfl-chip-name">Statistika igrača</p>
+                    <button class="btn btn--outline btn--sm" id="btn-scrape-stats"
+                            {% if not active_gw %}disabled{% endif %}
+                            onclick="runScrapeStats()">
+                        <i class="fas fa-chart-simple"></i> Pokreni
                     </button>
                 </div>
 

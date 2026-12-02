@@ -57,3 +57,15 @@ async function runCalculatePoints() {
     showMsg(data.message, data.success ? 'success' : 'error');
     if (data.success) setTimeout(() => location.reload(), 1500);
 }
+
+async function runScrapeStats() {
+    const btn = document.getElementById('btn-scrape-stats');
+    const gwId = document.getElementById('active-gw-id').value;
+    if (!gwId) { showMsg('Nema aktivnog kola.', 'error'); return; }
+    if (!confirm('Preuzeti statistiku igrača za aktivno kolo?')) return;
+    setLoading(btn, true);
+    const res  = await fetch(`/admin/run/scrape-stats/${gwId}`, { method: 'POST' });
+    const data = await res.json();
+    setLoading(btn, false);
+    showMsg(data.message, data.success ? 'success' : 'error');
+}

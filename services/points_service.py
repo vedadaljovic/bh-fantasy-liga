@@ -94,6 +94,7 @@ def calculate_fantasy_team_points(fantasy_players, gameweek_stats, chip=None):
                 else:
                     player_points = 0
 
+        fp['earned'] = player_points
         total_points += player_points
 
     return total_points
