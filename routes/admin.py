@@ -211,6 +211,8 @@ def finish_gameweek(gw_id):
     from models.database import db, Gameweek, FantasyTeam, FantasyTeamPlayer, \
                                   PlayerGameweekStats, Player, FantasyTeamGameweek
     from services.points_service import calculate_fantasy_team_points
+    from services.fantasy_service import FREE_TRANSFERS, TRANSFER_PENALTY
+    from dao import fantasy_dao
 
     try:
         gw = Gameweek.query.get_or_404(gw_id)
@@ -263,6 +265,9 @@ def finish_gameweek(gw_id):
 
             chip = ft.chip_used
             gw_points = calculate_fantasy_team_points(fantasy_players, gameweek_stats, chip=chip)
+            if chip != 'wildcard':
+                extra = fantasy_dao.count_transfers_this_gameweek(ft.id, gw.id) - FREE_TRANSFERS
+                gw_points += max(0, extra) * TRANSFER_PENALTY
             for (ftp, _), fp in zip(squad_rows, fantasy_players):
                 ftp.points_earned = (ftp.points_earned or 0) + fp.get('earned', 0)
             

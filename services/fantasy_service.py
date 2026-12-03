@@ -1,4 +1,5 @@
 from dao import fantasy_dao, player_dao
+from datetime import datetime
 
 # Squad composition rules
 SQUAD_SIZE = 15
@@ -205,6 +206,8 @@ class FantasyService:
         active_gw = fantasy_dao.get_active_gameweek()
         if not active_gw:
             return False, "Nema aktivnog kola", 0
+        if active_gw.deadline and datetime.now() > active_gw.deadline:
+            return False, "Rok za transfere je istekao", 0
 
         if not fantasy_dao.player_already_in_team(fantasy_team.id, player_out_id):
             return False, "Igrač kojeg želite prodati nije u vašem timu", 0
