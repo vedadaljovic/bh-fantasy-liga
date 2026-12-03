@@ -5274,3 +5274,62 @@ tbody td {
     border-color: var(--gold);
     color: var(--gold);
 }
+
+/* =============================================
+   PHONE FIXES
+   ============================================= */
+
+.auth__input {
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: var(--radius);
+}
+
+@media (max-width: 600px) {
+    input, select, textarea { font-size: 16px !important; }
+
+    .pick-status {
+        grid-template-columns: 1fr 1fr !important;
+        gap: 14px;
+        padding: 16px;
+    }
+    .pick-status__item:nth-child(n+3) { grid-column: 1 / -1; }
+    .form-input--inline,
+    #save-btn { width: 100%; }
+
+    .pick-pitch { padding: 16px 6px; }
+    .pick-pitch .pitch-row { gap: 4px; flex-wrap: nowrap; }
+    .pick-pitch .pitch-slot { width: auto; flex: 1 1 0; min-width: 0; max-width: 72px; padding: 6px 2px; }
+    .pick-pitch .pitch-slot__avatar { width: 34px; height: 34px; font-size: 12px; }
+    .pick-pitch .pitch-slot__name { font-size: 10px; }
+
+    .modal-overlay { padding: 12px; }
+    .modal__header,
+    .modal__body,
+    .modal__footer { padding-left: 18px; padding-right: 18px; }
+    .modal__title { font-size: 21px; }
+    .modal__rules li { display: block; }
+    .modal__rules li i { margin-right: 8px; }
+
+    .bhfl-chips-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .bhfl-chip-card .btn { padding: 8px 2px; font-size: 11px; }
+
+    .fixture-card__name { display: none; }
+}
+
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+.lp-half-field, .lp-col, .lp-player { min-width: 0; }
+.lp-player, .lp-player__name { max-width: 100% !important; }
+
+@media (max-width: 900px) {
+    .leaderboard-podium { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 12px 8px; }
+    .podium-card { padding: 12px 6px; }
+    .podium-card--first { padding-bottom: 28px; }
+    .podium-card__badge { font-size: 22px; margin-bottom: 6px; }
+    .podium-card__title,
+    .podium-card--first .podium-card__title { font-size: 14px; overflow-wrap: anywhere; }
+    .podium-card__owner { font-size: 10px; margin-bottom: 6px; overflow-wrap: anywhere; }
+    .podium-card__points,
+    .podium-card--first .podium-card__points { font-size: 12px; }
+}

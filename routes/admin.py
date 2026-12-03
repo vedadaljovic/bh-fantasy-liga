@@ -468,8 +468,11 @@ def run_scrape_fixtures():
 def run_scrape_live():
     try:
         import subprocess, sys
+        cmd = [sys.executable, '-u', 'scraper/live_scraper.py']
+        if sys.platform == 'darwin':
+            cmd = ['caffeinate', '-i'] + cmd
         subprocess.Popen(
-            ['caffeinate', '-i', sys.executable, '-u', 'scraper/live_scraper.py'],
+            cmd,
             stdout=open('live_scraper.log', 'a'), stderr=subprocess.STDOUT
         )
         return jsonify({'success': True, 'message': 'Live scraper pokrenut u pozadini'})
